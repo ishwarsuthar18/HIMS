@@ -1,6 +1,8 @@
 # Deploy WardDesk to Neon and Vercel
 
-Hosting is reserved for the owner's `ishwarsuthar18` account. No resource was created under the separately connected `indrasuthar07` Vercel account.
+Production is live at [WardDesk](https://warddesk-ishwarsuthar18.vercel.app) under the owner's `ishwarsuthar18` Vercel account, team `ishwar19`. The connected GitHub repository is `ishwarsuthar18/HIMS`. Neon project `round-union-68063143` in organization `org-restless-river-73582717` supplies the production database. Both migrations and the fictional seed completed successfully on 15 December 2026. No resource was created under the separately connected `indrasuthar07` Vercel account.
+
+`vercel.json` selects Next.js, runs `npm ci` and `npm run build` (including Prisma generation), and places functions in `iad1` near the existing Neon database. Only the four required application variables are configured in Vercel production. Local development retains its separate local database. `neon.ts` records the existing Neon branch services; WardDesk continues to use its existing credentials authentication and Prisma services.
 
 ## 1. Create the database
 

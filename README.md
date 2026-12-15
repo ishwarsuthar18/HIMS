@@ -155,7 +155,7 @@ Actual local results are recorded in [verification](docs/VERIFICATION.md). Scree
 
 [Ward and bed inventory](docs/screenshots/beds.png) · [Mobile patient directory](docs/screenshots/mobile-patients.png)
 
-The build is prepared for Vercel with Neon PostgreSQL. Hosting setup is intentionally left for the owner's `ishwarsuthar18` account. No live URL or deployed reviewer credentials are claimed. Production migrations and seeding are explicit steps, never build hooks.
+Live application: **[WardDesk](https://warddesk-ishwarsuthar18.vercel.app)**, deployed under `ishwarsuthar18` with Neon PostgreSQL. Production migrations and fictional seeding were applied explicitly. Four live browser checks passed, including the complete patient-to-discharge journey, role restrictions and mobile layout. Reviewer credentials are shared privately, never committed. GitHub pushes to `main` trigger Vercel production deployments; migrations and seeding are never build hooks.
 
 ## Limitations
 
@@ -166,7 +166,6 @@ The build is prepared for Vercel with Neon PostgreSQL. Hosting setup is intentio
 - Login throttling is database-backed per email; deployment should add managed network-level abuse protection.
 - The seed uses fictional fixed identities and preserves changes on rerun. Initial scenario dates are relative to the first seed run.
 - The separate assignment PDF was not supplied; implementation follows the pasted WardDesk brief.
-- Live Neon/Vercel verification remains an owner deployment step.
 
 ## Third-party and AI assistance
 

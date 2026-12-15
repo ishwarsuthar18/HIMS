@@ -32,10 +32,19 @@ Tests run against a separate database whose name ends in `_test`. They cover con
 
 The journey and module smoke tests collect uncaught page errors; none remained in their successful runs. Expected API conflicts (such as unpaid discharge) are exercised and shown as user-facing errors.
 
+## Hosted verification — 15 December 2026
+
+- Production: [WardDesk](https://warddesk-ishwarsuthar18.vercel.app), Vercel account `ishwarsuthar18`, team `ishwar19`; initial verified application commit `e8b36e3`.
+- Vercel Git-triggered build: Ready. Public `/api/health`: HTTP 200 with the expected WardDesk response.
+- Requested Neon project: both SQL migrations applied to the initially empty public schema; fictional seed completed successfully.
+- Four Playwright scenarios passed against the public HTTPS origin: administration/reports/billing/nurse access; complete registration, appointment, consultation, admission, invoice, partial/full payment and discharge; Reception/Doctor API restrictions; mobile navigation and layout.
+- Live journey confirmed occupied-bed conflict rejection, unpaid-discharge rejection, bed release and retained clinical history. All test records are fictional and remain available for review.
+- Browser scenarios reported no uncaught page errors. Vercel production runtime error query returned zero records during verification.
+- Production credentials are stored privately outside Git; local development database configuration was restored separately.
+
 ## Remaining external verification
 
-- Hosting was intentionally left for the owner's `ishwarsuthar18` account. No hosted Neon database or Vercel deployment was created or verified.
-- GitHub Actions is configured; the local equivalents were executed. Check the actual repository Actions run after pushing before claiming hosted CI success.
+- GitHub Actions passed for `695fd12`; the deployment configuration commit's run was still in progress when these results were recorded.
 - The assignment PDF was not present. PDF-specific deliverables could not be independently compared with the pasted brief.
 - This is a functional evaluation MVP, not a clinical compliance or penetration-test certification. See README limitations.
 
