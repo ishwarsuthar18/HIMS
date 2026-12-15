@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+!.env.example
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.local/
+*.pdf
+.vercel/
+
+AGENTS.md
+docs/IMPLEMENTATION_PLAN.md
