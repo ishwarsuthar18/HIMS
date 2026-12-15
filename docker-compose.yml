@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: warddesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD locally}
+      POSTGRES_DB: warddesk
+    volumes:
+      - warddesk_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warddesk"]
+      interval: 5s
+      retries: 10
+volumes:
+  warddesk_pg:
