@@ -17,8 +17,9 @@ import {
   Table,
   useApi,
 } from "@/components/ui";
-import type { Admission, Appointment } from "@/types/view";
+import type { Admission, Appointment, Bill } from "@/types/view";
 type DashboardData = {
+  outstanding: Bill[];
   patients: number;
   appointments: number;
   admissions: number;
@@ -245,6 +246,9 @@ export function Dashboard({ role }: { role: Role }) {
         </section>
         <section className="panel">
           <h2>{role === "ADMIN" ? "Recent activity" : "Recent admissions"}</h2>
+          {role === "ADMIN" && d && !d.activity.length && (
+            <p className="muted">No operational changes recorded yet.</p>
+          )}
           {role === "ADMIN"
             ? d?.activity.map((a) => (
                 <div
@@ -275,6 +279,50 @@ export function Dashboard({ role }: { role: Role }) {
               ))}
         </section>
       </div>
+      {can(role, "billing") && (
+        <div className="split">
+          <section className="panel">
+            <h2>Outstanding payments</h2>
+            <Table
+              headings={["Patient", "Invoice", "Balance"]}
+              empty={!d?.outstanding.length}
+            >
+              {d?.outstanding.map((b) => (
+                <tr key={b.id}>
+                  <td>
+                    <PatientLink patient={b.patient} />
+                  </td>
+                  <td>
+                    <Link href={`/billing/${b.id}`}>INV-{b.number}</Link>
+                  </td>
+                  <td>{money(b.total - b.paid)}</td>
+                </tr>
+              ))}
+            </Table>
+          </section>
+          {role === "ADMIN" && (
+            <section className="panel">
+              <h2>Recent admissions</h2>
+              <Table
+                headings={["Patient", "Admitted", "Status"]}
+                empty={!d?.recent.length}
+              >
+                {d?.recent.map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <PatientLink patient={a.patient} />
+                    </td>
+                    <td>{formatDate(a.admittedAt)}</td>
+                    <td>
+                      <Badge value={a.status} />
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            </section>
+          )}
+        </div>
+      )}
     </>
   );
 }

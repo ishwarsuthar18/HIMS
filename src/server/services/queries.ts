@@ -493,6 +493,7 @@ export async function dashboard(actor: Actor) {
     wards,
     activity,
     pending,
+    outstanding,
   ] = await Promise.all([
     db.patient.count({ where: patientScope(actor) }),
     can(actor.role, "appointments")
@@ -547,6 +548,14 @@ export async function dashboard(actor: Actor) {
       include: { patient: { select: patientSummary } },
       take: 8,
     }),
+    can(actor.role, "billing")
+      ? db.bill.findMany({
+          where: { status: { not: "PAID" } },
+          include: { patient: { select: patientSummary } },
+          orderBy: { createdAt: "asc" },
+          take: 5,
+        })
+      : [],
   ]);
   return {
     patients,
@@ -560,5 +569,6 @@ export async function dashboard(actor: Actor) {
     wards,
     activity,
     pending,
+    outstanding,
   };
 }
