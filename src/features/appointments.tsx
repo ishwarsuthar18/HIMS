@@ -71,6 +71,7 @@ export function BookingForm({
         <label>
           Doctor
           <select
+            aria-label="Doctor"
             required
             value={doctor}
             onChange={(e) => setDoctor(e.target.value)}

@@ -166,7 +166,7 @@ export function BillForm({
     `patients?limit=100&q=${encodeURIComponent(search)}`,
   );
   const admissions = useApi<PageData<Admission>>("admissions?limit=100");
-  const appointments = useApi<PageData<Appointment>>("appointments?limit=100");
+  const appointments = useApi<PageData<Appointment>>("lookups/appointments");
   const [items, setItems] = useState<ItemDraft[]>(
     bill
       ? bill.items.map((i) => ({
@@ -238,6 +238,9 @@ export function BillForm({
               <button
                 className="secondary"
                 type="button"
+                disabled={
+                  !admissions.data?.data.some((a) => a.id === selectedAdmission)
+                }
                 onClick={() => {
                   const a = admissions.data?.data.find(
                     (a) => a.id === selectedAdmission,

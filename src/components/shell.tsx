@@ -43,8 +43,9 @@ export function Shell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   return (
-    <div className="shell">
+    <div className={`shell ${collapsed ? "collapsed" : ""}`}>
       <aside className={`sidebar ${open ? "open" : ""}`}>
         <Link href="/dashboard" className="brand">
           <Cross size={26} />
@@ -62,6 +63,8 @@ export function Shell({
             .map(([href, label, , Icon]) => (
               <Link
                 key={href}
+                title={label}
+                aria-label={label}
                 href={`/${href}`}
                 onClick={() => setOpen(false)}
                 className={path.startsWith(`/${href}`) ? "active" : ""}
@@ -87,6 +90,13 @@ export function Shell({
       <div style={{ minWidth: 0 }}>
         <header className="topbar">
           <div className="actions">
+            <button
+              className="secondary desktop-menu"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              <Menu size={18} />
+            </button>
             <button
               className="secondary mobile-menu"
               aria-label="Open navigation"

@@ -18,40 +18,40 @@ export async function api<T>(
   return result;
 }
 export function useApi<T>(path: string) {
-  const [data, setData] = useState<T>();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [version, setVersion] = useState(0);
+  const [result, setResult] = useState<{
+    path: string;
+    version: number;
+    data?: T;
+    error: string;
+  }>();
   const reload = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await api<T>(path));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed.");
-    } finally {
-      setLoading(false);
-    }
-  }, [path]);
+    setVersion((value) => value + 1);
+  }, []);
   useEffect(() => {
     let active = true;
     api<T>(path)
       .then((value) => {
-        if (active) {
-          setData(value);
-          setError("");
-        }
+        if (active) setResult({ path, version, data: value, error: "" });
       })
       .catch((e) => {
-        if (active) setError(e.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active)
+          setResult({
+            path,
+            version,
+            error: e instanceof Error ? e.message : "Request failed.",
+          });
       });
     return () => {
       active = false;
     };
-  }, [path]);
-  return { data, error, loading, reload };
+  }, [path, version]);
+  return {
+    data: result?.path === path ? result.data : undefined,
+    error: result?.path === path ? result.error : "",
+    loading: result?.path !== path || result?.version !== version,
+    reload,
+  };
 }
 export type PageData<T> = {
   data: T[];
@@ -107,12 +107,17 @@ export function Form({
             {f.label}
             {f.type === "textarea" ? (
               <textarea
+                aria-label={f.label}
                 required={f.required !== false}
                 maxLength={5000}
                 {...register(f.name)}
               />
             ) : f.options ? (
-              <select required={f.required !== false} {...register(f.name)}>
+              <select
+                aria-label={f.label}
+                required={f.required !== false}
+                {...register(f.name)}
+              >
                 <option value="">Select…</option>
                 {f.options.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -122,6 +127,7 @@ export function Form({
               </select>
             ) : (
               <input
+                aria-label={f.label}
                 type={f.type ?? "text"}
                 min={f.min}
                 max={f.max}

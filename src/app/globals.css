@@ -467,3 +467,29 @@ tr:last-child td {
     border: none;
   }
 }
+@media (min-width: 701px) {
+  .shell.collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .collapsed .sidebar {
+    padding: 25px 10px;
+  }
+  .collapsed .brand,
+  .collapsed .sidebar nav a {
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .collapsed .sidebar nav a svg {
+    min-width: 18px;
+  }
+  .collapsed .sidebar .eyebrow,
+  .collapsed .sidebar-foot {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .desktop-menu {
+    display: none;
+  }
+}
