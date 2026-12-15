@@ -17,7 +17,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "format": "prettier --write src tests prisma/seed.ts *.ts *.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -42,6 +43,7 @@
     "dotenv": "^17.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.3",
     "prisma": "6.19.3",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",
@@ -50,6 +52,6 @@
   },
   "overrides": {
     "effect": "^3.22.1",
-    "deepmerge-ts": "^7.1.5"
+    "deepmerge-ts": "^8.0.0"
   }
 }

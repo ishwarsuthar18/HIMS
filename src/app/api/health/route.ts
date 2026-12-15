@@ -1,1 +1,3 @@
-export function GET() { return Response.json({ status: 'ok', application: 'WardDesk' }); }
+export function GET() {
+  return Response.json({ status: "ok", application: "WardDesk" });
+}
