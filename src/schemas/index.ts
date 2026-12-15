@@ -148,5 +148,13 @@ export const userSchema = z.object({
     .transform((v) => v.toLowerCase()),
   role: z.enum(["ADMIN", "RECEPTION", "DOCTOR", "BILLING", "NURSE"]),
   active: z.boolean().default(true),
-  password: z.string().min(12).max(72).optional(),
+  password: z
+    .string()
+    .min(12)
+    .max(72)
+    .refine(
+      (value) => new TextEncoder().encode(value).length <= 72,
+      "Password must fit within 72 UTF-8 bytes.",
+    )
+    .optional(),
 });

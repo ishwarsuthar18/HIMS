@@ -4,9 +4,10 @@ import { compare } from "bcryptjs";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { db } from "./db";
+import { validateEnvironment } from "./env";
 import { can, DomainError, type Permission, type Role } from "@/lib/domain";
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: validateEnvironment().NEXTAUTH_SECRET,
   session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/login" },
   providers: [
@@ -20,7 +21,11 @@ export const authOptions: NextAuthOptions = {
         const parsed = z
           .object({
             email: z.email().max(254),
-            password: z.string().min(1).max(72),
+            password: z
+              .string()
+              .min(1)
+              .max(72)
+              .refine((value) => new TextEncoder().encode(value).length <= 72),
           })
           .safeParse(credentials);
         if (!parsed.success) return null;

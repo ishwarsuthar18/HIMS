@@ -39,14 +39,15 @@ export function Reports({ role }: { role: Role }) {
     },
   ].filter((o) => o.allowed);
   const [kind, setKind] = useState(options[0].value);
-  const [date, setDate] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [department, setDepartment] = useState("");
   const [doctor, setDoctor] = useState("");
   const [ward, setWard] = useState("");
   const [page, setPage] = useState(1);
-  const query = `date=${date}&q=${encodeURIComponent(q)}&status=${status}&departmentId=${department}&doctorId=${doctor}&wardId=${ward}&page=${page}`;
+  const query = `from=${from}&to=${to}&q=${encodeURIComponent(q)}&status=${status}&departmentId=${department}&doctorId=${doctor}&wardId=${ward}&page=${page}`;
   const records = useApi<PageData<ReportRow>>(`reports/${kind}?${query}`);
   const departments = useApi<PageData<Department>>("departments");
   const doctors = useApi<PageData<Doctor>>("doctors?limit=100");
@@ -90,16 +91,32 @@ export function Reports({ role }: { role: Role }) {
               setPage(1);
             }}
           />
-          {!["occupancy", "discharges"].includes(kind) && (
-            <input
-              type="date"
-              aria-label="Report date"
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setPage(1);
-              }}
-            />
+          {kind !== "occupancy" && (
+            <>
+              <label>
+                From date
+                <input
+                  type="date"
+                  value={from}
+                  onChange={(e) => {
+                    setFrom(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </label>
+              <label>
+                To date
+                <input
+                  type="date"
+                  value={to}
+                  min={from}
+                  onChange={(e) => {
+                    setTo(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </label>
+            </>
           )}
           {["appointments", "inpatients"].includes(kind) && (
             <>

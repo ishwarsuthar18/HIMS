@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { z } from "zod";
 import { db } from "../db";
 import { assigned, authorize, type Actor } from "../auth";
 import {
@@ -11,6 +12,16 @@ import {
 const patientSummary = { id: true, name: true, uhid: true, phone: true };
 const doctorSummary = { id: true, name: true };
 const bedInclude = { room: { include: { ward: true } } };
+export async function billingAppointments(actor: Actor) {
+  authorize(actor, "billing");
+  return {
+    data: await db.appointment.findMany({
+      select: { id: true, patientId: true, startsAt: true },
+      orderBy: { startsAt: "desc" },
+      take: 100,
+    }),
+  };
+}
 export function patientScope(actor: Actor): Prisma.PatientWhereInput {
   if (actor.role === "DOCTOR")
     return {
@@ -50,7 +61,11 @@ export async function patientDetail(actor: Actor, id: string) {
         })
       : [],
     db.admission.findMany({
-      where: { patientId: id, ...scope },
+      where: {
+        patientId: id,
+        ...scope,
+        ...(actor.role === "NURSE" ? { status: { not: "DISCHARGED" } } : {}),
+      },
       include: {
         bed: { include: bedInclude },
         doctor: { select: doctorSummary },
@@ -74,8 +89,12 @@ export async function listRecords(
   resource: string,
   params: URLSearchParams,
 ) {
-  const page = Math.max(1, Math.min(10000, Number(params.get("page")) || 1));
-  const take = Math.max(1, Math.min(100, Number(params.get("limit")) || 20));
+  const page = Math.floor(
+    Math.max(1, Math.min(10000, Number(params.get("page")) || 1)),
+  );
+  const take = Math.floor(
+    Math.max(1, Math.min(100, Number(params.get("limit")) || 20)),
+  );
   const skip = (page - 1) * take;
   const q = (params.get("q") ?? "").slice(0, 200);
   const status = params.get("status") || undefined;
@@ -85,8 +104,20 @@ export async function listRecords(
       : params.get("doctorId") || undefined;
   const departmentId = params.get("departmentId") || undefined;
   const date = params.get("date");
-  const dateFilter =
-    date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? hospitalDay(date) : undefined;
+  const from = params.get("from");
+  const to = params.get("to");
+  if (date) z.iso.date().parse(date);
+  if (from) z.iso.date().parse(from);
+  if (to) z.iso.date().parse(to);
+  ensure(!from || !to || from <= to, "End date must follow start date.", 422);
+  const dateFilter = date
+    ? hospitalDay(date)
+    : from || to
+      ? {
+          ...(from ? { gte: hospitalDay(from).gte } : {}),
+          ...(to ? { lt: hospitalDay(to).lt } : {}),
+        }
+      : undefined;
   const patientSearch = q
     ? {
         OR: [
@@ -164,10 +195,16 @@ export async function listRecords(
   if (resource === "admissions") {
     authorize(actor, "admissions");
     const where: Prisma.AdmissionWhereInput = {
+      ...(actor.role === "NURSE"
+        ? { AND: [{ status: { not: "DISCHARGED" } }] }
+        : {}),
       doctorId,
       departmentId,
       patient: patientSearch,
       admittedAt: dateFilter,
+      ...(params.get("active") === "true"
+        ? { status: { not: "DISCHARGED" as const } }
+        : {}),
       ...(status ? { status: status as Prisma.EnumAdmissionStatusFilter } : {}),
       ...(params.get("wardId")
         ? { bed: { room: { wardId: params.get("wardId")! } } }
@@ -197,6 +234,9 @@ export async function listRecords(
       patient: patientSearch,
       ...(status ? { status: status as Prisma.EnumPaymentStatusFilter } : {}),
       createdAt: dateFilter,
+      ...(params.get("outstanding") === "true"
+        ? { status: { not: "PAID" as const } }
+        : {}),
     };
     const [data, total] = await Promise.all([
       db.bill.findMany({
@@ -296,7 +336,13 @@ export async function listRecords(
   }
   if (resource === "discharges") {
     authorize(actor, "discharge");
-    const where = { admission: { doctorId, patient: patientSearch } };
+    const where: Prisma.DischargeWhereInput = {
+      admission: { doctorId, departmentId, patient: patientSearch },
+      ...(dateFilter ? { finalisedAt: dateFilter } : {}),
+      ...(params.get("finalised") === "true"
+        ? { finalisedAt: dateFilter ?? { not: null } }
+        : {}),
+    };
     const [data, total] = await Promise.all([
       db.discharge.findMany({
         where,
@@ -376,6 +422,11 @@ export async function recordDetail(actor: Actor, resource: string, id: string) {
       },
     });
     ensure(record, "Admission not found.", 404);
+    ensure(
+      actor.role !== "NURSE" || record.status !== "DISCHARGED",
+      "Admission not found.",
+      404,
+    );
     assigned(actor, record.doctorId);
     return record;
   }
@@ -467,7 +518,12 @@ export async function dashboard(actor: Actor) {
         })
       : [],
     db.admission.findMany({
-      where: scope,
+      where: {
+        ...scope,
+        ...(actor.role === "NURSE"
+          ? { status: { not: "DISCHARGED" as const } }
+          : {}),
+      },
       include: {
         patient: { select: patientSummary },
         bed: { include: bedInclude },

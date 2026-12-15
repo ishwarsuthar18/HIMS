@@ -20,6 +20,7 @@ import {
 import { saveCatalog } from "@/server/services/catalog";
 import {
   dashboard,
+  billingAppointments,
   listRecords,
   recordDetail,
   slots,
@@ -32,8 +33,19 @@ async function handler(request: Request, context: Context) {
     const actor = await requireUser();
     const { path } = await context.params;
     const [resource, id, action, verb] = path;
+    ensure(path.length <= 4, "Endpoint not found.", 404);
     const url = new URL(request.url);
     if (request.method === "GET") {
+      ensure(
+        path.length <= 2 ||
+          (resource === "doctors" &&
+            action === "availability" &&
+            path.length === 3),
+        "Endpoint not found.",
+        404,
+      );
+      if (resource === "lookups" && id === "appointments")
+        return Response.json(await billingAppointments(actor));
       if (resource === "dashboard")
         return Response.json({ data: await dashboard(actor) });
       if (resource === "doctors" && id && action === "availability")
@@ -50,6 +62,11 @@ async function handler(request: Request, context: Context) {
         };
         const target = reportMap[id];
         ensure(target, "Report not found.", 404);
+        if (!url.searchParams.get("status")) {
+          if (id === "inpatients") url.searchParams.set("active", "true");
+          if (id === "dues") url.searchParams.set("outstanding", "true");
+        }
+        if (id === "discharges") url.searchParams.set("finalised", "true");
         const result = await listRecords(actor, target, url.searchParams);
         if (url.searchParams.get("format") === "csv") {
           const rows = result.data as unknown as Record<string, unknown>[];
@@ -108,13 +125,16 @@ async function handler(request: Request, context: Context) {
       throw new DomainError("Invalid JSON.", 400);
     }
     let result: unknown;
-    if (resource === "patients" && ["POST", "PATCH"].includes(request.method))
+    const catalogMutation =
+      (request.method === "POST" && path.length === 1) ||
+      (request.method === "PATCH" && path.length === 2);
+    if (resource === "patients" && catalogMutation)
       result = await savePatient(actor, input, id);
     else if (
       ["departments", "doctors", "wards", "rooms", "users"].includes(
         resource,
       ) &&
-      ["POST", "PATCH"].includes(request.method)
+      catalogMutation
     )
       result = await saveCatalog(actor, resource, input, id);
     else if (resource === "appointments" && !id && request.method === "POST")
@@ -123,6 +143,7 @@ async function handler(request: Request, context: Context) {
       resource === "appointments" &&
       id &&
       action === "status" &&
+      path.length === 3 &&
       request.method === "PATCH"
     )
       result = await changeAppointment(
@@ -140,6 +161,7 @@ async function handler(request: Request, context: Context) {
       resource === "admissions" &&
       id &&
       action === "discharge" &&
+      path.length === 4 &&
       request.method === "POST"
     ) {
       if (verb === "initiate")
@@ -154,6 +176,7 @@ async function handler(request: Request, context: Context) {
       resource === "beds" &&
       id &&
       action === "status" &&
+      path.length === 3 &&
       request.method === "PATCH"
     )
       result = await changeBed(
@@ -176,6 +199,7 @@ async function handler(request: Request, context: Context) {
       resource === "bills" &&
       id &&
       action === "payments" &&
+      path.length === 3 &&
       request.method === "POST"
     )
       result = await recordPayment(actor, id, input);
