@@ -5,8 +5,14 @@ const db = new PrismaClient();
 async function main() {
   for (const role of Object.values(Role)) {
     const password = process.env[`DEMO_${role}_PASSWORD`];
-    if (!password || password.length < 12)
-      throw new Error(`Set DEMO_${role}_PASSWORD to at least 12 characters.`);
+    if (
+      !password ||
+      password.length < 12 ||
+      Buffer.byteLength(password, "utf8") > 72
+    )
+      throw new Error(
+        `Set DEMO_${role}_PASSWORD to 12 or more characters and at most 72 UTF-8 bytes.`,
+      );
     await db.user.upsert({
       where: { email: `${role.toLowerCase()}@warddesk.example` },
       update: {},
