@@ -10,7 +10,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
@@ -18,7 +18,9 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "format": "prettier --write src tests prisma/seed.ts *.ts *.mjs"
+    "format": "prettier --write src tests prisma/seed.ts *.ts *.mjs",
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:test:prepare": "node scripts/prepare-test-db.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
