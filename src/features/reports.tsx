@@ -56,14 +56,20 @@ export function Reports({ role }: { role: Role }) {
     <>
       <Header
         title="Operational reports"
-        subtitle="Filter hospital records and export the current page as CSV."
+        subtitle={
+          role === "GUEST"
+            ? "Filter fictional hospital records."
+            : "Filter hospital records and export the current page as CSV."
+        }
       >
-        <a
-          className="button secondary"
-          href={`/api/reports/${kind}?${query}&format=csv`}
-        >
-          Export CSV
-        </a>
+        {role !== "GUEST" && (
+          <a
+            className="button secondary"
+            href={`/api/reports/${kind}?${query}&format=csv`}
+          >
+            Export CSV
+          </a>
+        )}
       </Header>
       <section className="panel">
         <div className="toolbar">

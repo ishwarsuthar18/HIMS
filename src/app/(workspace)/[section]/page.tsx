@@ -67,7 +67,11 @@ export default async function WorkspacePage({
       return <Beds role={user.role} />;
     case "billing":
       return (
-        <Billing patientId={query.patientId} admissionId={query.admissionId} />
+        <Billing
+          role={user.role}
+          patientId={query.patientId}
+          admissionId={query.admissionId}
+        />
       );
     case "discharge":
       return <Discharges role={user.role} admissionId={query.admissionId} />;

@@ -204,7 +204,13 @@ export function PatientProfile({ id, role }: { id: string; role: Role }) {
           </p>
         </section>
         <section className="panel">
-          <h2>Next steps</h2>
+          <h2>{role === "GUEST" ? "Record summary" : "Next steps"}</h2>
+          {role === "GUEST" && (
+            <p>
+              {p.appointments.length} appointments · {p.admissions.length}{" "}
+              admissions · {p.bills.length} invoices
+            </p>
+          )}
           <div className="actions">
             {can(role, "appointmentWrite") && (
               <Link className="button" href={`/appointments?patientId=${id}`}>
@@ -219,7 +225,7 @@ export function PatientProfile({ id, role }: { id: string; role: Role }) {
                 Create admission
               </Link>
             )}
-            {can(role, "billing") && (
+            {can(role, "billingWrite") && (
               <Link
                 className="button secondary"
                 href={`/billing?patientId=${id}`}

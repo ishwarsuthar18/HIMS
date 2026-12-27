@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { Footer } from "@/components/footer";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
-import { Cross, Eye, EyeOff } from "lucide-react";
+import { Cross, Eye, EyeOff, Compass } from "lucide-react";
 export default function Login() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [exploring, setExploring] = useState(false);
   const [visible, setVisible] = useState(false);
   const {
     register,
@@ -79,13 +80,36 @@ export default function Login() {
               </button>
             </div>
           </label>
-          <button disabled={isSubmitting}>
+          <button disabled={isSubmitting || exploring}>
             {isSubmitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        <div className="guest-entry">
+          <button
+            type="button"
+            className="secondary"
+            disabled={isSubmitting || exploring}
+            onClick={async () => {
+              setError("");
+              setExploring(true);
+              try {
+                const result = await signIn("guest", { redirect: false });
+                if (!result?.ok || result.error) throw new Error();
+                router.replace("/dashboard");
+                router.refresh();
+              } catch {
+                setError("The guest demo could not open. Please try again.");
+                setExploring(false);
+              }
+            }}
+          >
+            <Compass size={18} aria-hidden="true" />
+            {exploring ? "Opening demo…" : "Explore as Guest"}
+          </button>
+          <p>Read-only demo · No account needed</p>
+        </div>
         <p className="muted" style={{ fontSize: 12, marginTop: 24 }}>
-          Fictional evaluation environment. Do not enter real patient
-          information.
+          Use fictional patient information only.
         </p>
       </div>
       <Footer />

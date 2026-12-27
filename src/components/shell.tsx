@@ -6,6 +6,7 @@ import { useState } from "react";
 import { signOut } from "next-auth/react";
 import {
   Cross,
+  Eye,
   LayoutDashboard,
   Users,
   CalendarDays,
@@ -118,7 +119,7 @@ export function Shell({
             <div>
               <strong>{user.name}</strong>
               <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
-                {user.role}
+                {user.role === "GUEST" ? "Demo visitor" : user.role}
               </div>
             </div>
             <button
@@ -130,6 +131,13 @@ export function Shell({
             </button>
           </div>
         </header>
+        {user.role === "GUEST" && (
+          <div className="guest-banner no-print">
+            <Eye size={16} aria-hidden="true" />
+            <strong>Read-only demo</strong>
+            <span>All records are fictional.</span>
+          </div>
+        )}
         <main>{children}</main>
         <Footer />
       </div>

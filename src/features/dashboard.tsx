@@ -94,7 +94,11 @@ export function Dashboard({ role }: { role: Role }) {
     <>
       <Header
         title="Hospital overview"
-        subtitle="The operational picture, updated from live hospital records."
+        subtitle={
+          role === "GUEST"
+            ? "Explore today’s schedule, ward occupancy and outstanding invoices."
+            : "The operational picture, updated from live hospital records."
+        }
       >
         {can(role, "patientWrite") && (
           <Link className="button" href="/patients">

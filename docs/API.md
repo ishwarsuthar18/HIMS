@@ -1,6 +1,8 @@
 # WardDesk API
 
-Base URL: the same origin as the application, `/api`. All endpoints except `/health` and Auth.js endpoints require the signed HTTP-only session cookie. Log in through `/login`; Auth.js manages CSRF for credential authentication and logout.
+Base URL: the same origin as the application, `/api`. All endpoints except `/health` and Auth.js endpoints require the signed HTTP-only session cookie. Guest sessions use the same session cookie mechanism. Only read requests for demo resources are allowed. The server returns 403 for guest mutations, account access and CSV exports before calling any staff data service. Unknown demo record IDs return 404.
+
+Log in through `/login`; Auth.js manages CSRF for credential authentication and logout.
 
 Mutations require `Content-Type: application/json` and an `Origin` header equal to `NEXTAUTH_URL`. The browser sends this automatically. For scripted requests, preserve the authenticated cookie and send the exact allowed origin. Never put credentials in URL parameters.
 

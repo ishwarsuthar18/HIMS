@@ -35,7 +35,11 @@ export function Discharges({
     <>
       <Header
         title="Discharge desk"
-        subtitle="Prepare the summary, settle dues and release the bed."
+        subtitle={
+          role === "GUEST"
+            ? "View billing clearance and discharge summaries."
+            : "Prepare the summary, settle dues and release the bed."
+        }
       />
       {notice && (
         <div className="success" role="status">
@@ -94,7 +98,7 @@ export function Discharges({
                 </tr>
               ))}
             </Table>
-            {can(role, "billing") && a.status !== "DISCHARGED" && (
+            {can(role, "billingWrite") && a.status !== "DISCHARGED" && (
               <Link
                 className="button secondary"
                 href={`/billing?admissionId=${a.id}&patientId=${a.patientId}`}

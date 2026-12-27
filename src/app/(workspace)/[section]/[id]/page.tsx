@@ -21,6 +21,6 @@ export default async function DetailPage({
     );
   if (section === "patients")
     return <PatientProfile id={id} role={user.role} />;
-  if (section === "billing") return <Invoice id={id} />;
+  if (section === "billing") return <Invoice role={user.role} id={id} />;
   return <DischargeSummary id={id} />;
 }

@@ -269,7 +269,7 @@ export function Doctors({ role }: { role: Role }) {
             "Consultation fee",
             "Availability (IST)",
             "Status",
-            "Actions",
+            ...(can(role, "configuration") ? ["Actions"] : []),
           ]}
           empty={!doctors.data?.data.length}
         >
@@ -294,13 +294,13 @@ export function Doctors({ role }: { role: Role }) {
               <td>
                 <Badge value={d.active ? "ACTIVE" : "INACTIVE"} />
               </td>
-              <td>
-                {can(role, "configuration") && (
+              {can(role, "configuration") && (
+                <td>
                   <button className="secondary" onClick={() => setEditing(d)}>
                     Edit
                   </button>
-                )}
-              </td>
+                </td>
+              )}
             </tr>
           ))}
         </Table>

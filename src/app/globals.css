@@ -420,6 +420,45 @@ tr:last-child td {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
+.guest-entry {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: #50656b;
+  font-size: 13px;
+}
+.guest-entry button.secondary {
+  width: 100%;
+  background: #effaf7;
+  color: #05675f;
+  border-color: #95cfc4;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.guest-entry button.secondary:hover {
+  background: #def3ed;
+}
+.guest-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #075e56;
+  background: #e1f5ef;
+  border-bottom: 1px solid #b9dfd5;
+}
+@media (max-width: 480px) {
+  .login-page {
+    padding: 16px;
+  }
+  .login-card {
+    padding: 24px;
+  }
+}
 .login-card form {
   display: grid;
   gap: 20px;

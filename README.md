@@ -6,6 +6,16 @@ WardDesk is a full-stack hospital operations demonstration. It connects patient 
 
 All seeded people and records are fictional. This is an evaluation system, **not production clinical software**. Do not enter real patient data or use demo prescriptions as medical guidance.
 
+## Try the live demo
+
+[Open WardDesk](https://warddesk-ishwarsuthar18.vercel.app/login) and choose **Explore as Guest**. No account or password is required.
+
+- Open **Patients** and search for **Aarav Desai**. Follow his admission and open the invoice from his billing history.
+- In **Ward & beds**, select **Occupied**, then switch wards to see the counts change.
+- In **Reports**, compare outstanding dues with discharge history.
+
+Guest sessions use a separate set of fictional examples. The server blocks changes, staff data, administration and CSV exports. Select **Sign out** to return to staff login.
+
 ## Patient journey
 
 Register a patient → book an available doctor slot → check in → complete a consultation → admit to an available bed → create an invoice → prepare discharge → settle outstanding dues → finalise discharge and release the bed.
@@ -105,13 +115,14 @@ Seeding creates 5 departments, 8 doctors, 24 patients, 3 wards, 6 rooms, 30 beds
 
 | Role | Access |
 |---|---|
+| Guest | Read-only fictional workspace with no access to staff records or administration |
 | Admin | All workflows, configuration, user accounts and audit activity |
 | Reception | Patient demographics, appointments, admission/bed allocation and operational status |
 | Doctor | Assigned patients/appointments, consultations, prescriptions and discharge preparation |
 | Billing | Patient/admission context, invoices, payments and discharge finalisation |
 | Nurse | Inpatient records, occupancy and permitted non-occupied bed status changes |
 
-Every private API verifies the current active database user. Doctor access is scoped to assigned records, including direct URL/API requests. Navigation is filtered by the same permission definitions. A role change or deactivation takes effect on the next API request.
+Staff requests verify the current active database user. Guest sessions are identified by a server-issued session flag and use an isolated demo data source. Doctor access is scoped to assigned records, including direct URL/API requests. Navigation is filtered by the same permission definitions. A role change or deactivation takes effect on the next API request.
 
 ## Tests and checks
 
@@ -157,7 +168,7 @@ Actual local results are recorded in [verification](docs/VERIFICATION.md). Scree
 
 [Ward and bed inventory](docs/screenshots/beds.png) · [Mobile patient directory](docs/screenshots/mobile-patients.png)
 
-Live application: **[WardDesk](https://warddesk-ishwarsuthar18.vercel.app)**, deployed under `ishwarsuthar18` with Neon PostgreSQL. Production migrations and fictional seeding were applied explicitly. Four live browser checks passed, including the complete patient-to-discharge journey, role restrictions and mobile layout. Reviewer credentials are shared privately, never committed. GitHub pushes to `main` trigger Vercel production deployments; migrations and seeding are never build hooks.
+Live application: **[WardDesk](https://warddesk-ishwarsuthar18.vercel.app)**, deployed under `ishwarsuthar18` with Neon PostgreSQL. Production migrations and fictional seeding were applied explicitly. Four live browser checks passed, including the complete patient-to-discharge journey, role restrictions and mobile layout. Public visitors can explore the guest demo. Staff credentials stay private. GitHub pushes to `main` trigger Vercel production deployments; migrations and seeding are never build hooks.
 
 ## Limitations
 

@@ -140,7 +140,7 @@ export function Admissions({
           {notice}
         </div>
       )}
-      {creating && (
+      {can(role, "admissionWrite") && creating && (
         <AdmissionForm
           patientId={patientId}
           consultationId={consultationId}
@@ -228,7 +228,7 @@ export function Admissions({
               </td>
               <td>
                 <div className="actions">
-                  {can(role, "billing") && a.status !== "DISCHARGED" && (
+                  {can(role, "billingWrite") && a.status !== "DISCHARGED" && (
                     <Link
                       href={`/billing?admissionId=${a.id}&patientId=${a.patientId}`}
                     >
@@ -237,7 +237,7 @@ export function Admissions({
                   )}
                   {can(role, "discharge") && a.status !== "DISCHARGED" && (
                     <Link href={`/discharge?admissionId=${a.id}`}>
-                      Discharge
+                      {role === "GUEST" ? "View clearance" : "Discharge"}
                     </Link>
                   )}
                 </div>

@@ -174,7 +174,7 @@ export function Appointments({
           {notice}
         </div>
       )}
-      {creating && (
+      {can(role, "appointmentWrite") && creating && (
         <BookingForm
           patientId={patientId}
           onDone={() => {
@@ -256,7 +256,13 @@ export function Appointments({
         </div>
         <ErrorNotice error={error} />
         <Table
-          headings={["Patient", "Schedule", "Doctor", "Status", "Actions"]}
+          headings={[
+            "Patient",
+            "Schedule",
+            "Doctor",
+            "Status",
+            role === "GUEST" ? "Reason" : "Actions",
+          ]}
           empty={!data?.data.length}
         >
           {data?.data.map((a) => (
@@ -274,6 +280,7 @@ export function Appointments({
               </td>
               <td>
                 <div className="actions">
+                  {role === "GUEST" && a.reason}
                   {can(role, "appointmentWrite") && (
                     <>
                       {a.status === "BOOKED" && (
@@ -306,14 +313,15 @@ export function Appointments({
                       )}
                     </>
                   )}
-                  {can(role, "consultations") && a.status === "CHECKED_IN" && (
-                    <Link
-                      className="button"
-                      href={`/consultations?appointmentId=${a.id}`}
-                    >
-                      Consult
-                    </Link>
-                  )}
+                  {can(role, "consultationWrite") &&
+                    a.status === "CHECKED_IN" && (
+                      <Link
+                        className="button"
+                        href={`/consultations?appointmentId=${a.id}`}
+                      >
+                        Consult
+                      </Link>
+                    )}
                 </div>
               </td>
             </tr>

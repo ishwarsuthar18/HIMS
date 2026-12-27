@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { formatDate, money, totals, uhid } from "@/lib/domain";
+import { can, type Role, formatDate, money, totals, uhid } from "@/lib/domain";
 import {
   api,
   Badge,
@@ -351,9 +351,11 @@ export function BillForm({
   );
 }
 export function Billing({
+  role,
   patientId,
   admissionId,
 }: {
+  role: Role;
   patientId?: string;
   admissionId?: string;
 }) {
@@ -371,11 +373,13 @@ export function Billing({
         title="Billing & payments"
         subtitle="Itemised invoices, payment history and outstanding balances."
       >
-        <button onClick={() => setCreating(!creating)}>
-          {creating ? "Close form" : "+ Create invoice"}
-        </button>
+        {can(role, "billingWrite") && (
+          <button onClick={() => setCreating(!creating)}>
+            {creating ? "Close form" : "+ Create invoice"}
+          </button>
+        )}
       </Header>
-      {creating && (
+      {can(role, "billingWrite") && creating && (
         <BillForm
           patientId={patientId}
           admissionId={admissionId}
@@ -442,14 +446,15 @@ export function Billing({
     </>
   );
 }
-export function Invoice({ id }: { id: string }) {
+export function Invoice({ id, role }: { id: string; role: Role }) {
   const { data, error, reload } = useApi<{ data: Bill }>(`bills/${id}`);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const [key, setKey] = useState(() => crypto.randomUUID());
   const b = data?.data;
   if (!b) return <ErrorNotice error={error || "Loading invoice…"} />;
-  const closed = b.admission?.status === "DISCHARGED";
+  const closed =
+    !can(role, "billingWrite") || b.admission?.status === "DISCHARGED";
   return (
     <div className="invoice">
       <Header
@@ -469,7 +474,7 @@ export function Invoice({ id }: { id: string }) {
           {notice}
         </div>
       )}
-      {editing && (
+      {!closed && editing && (
         <BillForm
           bill={b}
           onDone={() => {
