@@ -17,7 +17,11 @@ import {
   prepareDischarge,
   recordPayment,
 } from "../../src/server/services/billing";
-import { patientDetail, recordDetail } from "../../src/server/services/queries";
+import {
+  listRecords,
+  patientDetail,
+  recordDetail,
+} from "../../src/server/services/queries";
 let admin: Actor;
 let doctor: Actor;
 let doctorId: string;
@@ -111,6 +115,31 @@ beforeAll(async () => {
 });
 afterAll(() => db.$disconnect());
 describe("real database patient workflow", () => {
+  it("counts all bed statuses in a room across filtered pages", async () => {
+    const { roomId } = await db.bed.findUniqueOrThrow({
+      where: { id: bedIds[0] },
+    });
+    await changeBed(admin, bedIds[0], "CLEANING");
+    try {
+      const result = await listRecords(
+        admin,
+        "beds",
+        new URLSearchParams({
+          roomId,
+          status: "AVAILABLE",
+          limit: "2",
+          page: "2",
+        }),
+      );
+      expect(result.data).toHaveLength(2);
+      expect(result).toMatchObject({
+        total: 9,
+        counts: { AVAILABLE: 9, OCCUPIED: 0, CLEANING: 1, MAINTENANCE: 0 },
+      });
+    } finally {
+      await changeBed(admin, bedIds[0], "AVAILABLE");
+    }
+  });
   it("generates unique UHIDs under concurrent registration", async () => {
     const result = await Promise.all(
       Array.from({ length: 8 }, (_, i) =>

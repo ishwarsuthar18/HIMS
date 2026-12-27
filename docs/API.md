@@ -147,3 +147,7 @@ Modes: CASH, UPI, CARD, BANK_TRANSFER. Use a newly generated UUID for a new paym
 - User: `name`, `email`, `role`, `active`, `password` (required on create; optional on update, 12–72 characters). Admin cannot demote/deactivate their own account. A linked Doctor account must be unlinked before changing its role.
 
 No endpoint hard-deletes patients or clinical history. Audit events record action, actor, entity identifier and time without password or clinical text.
+
+## Bed availability
+
+`GET /api/beds?wardId=…&status=AVAILABLE&limit=30` returns a page of available beds. The response also includes `counts` for `AVAILABLE`, `OCCUPIED`, `CLEANING` and `MAINTENANCE`, including zero values. These counts cover every bed in the selected ward or room across all pages. The `total` field reflects the selected status. Both come from the same PostgreSQL snapshot as the page.

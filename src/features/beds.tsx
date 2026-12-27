@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BedDouble } from "lucide-react";
+import { BedDouble, RefreshCw } from "lucide-react";
 import { can, money, type Role } from "@/lib/domain";
 import {
   Action,
@@ -12,12 +12,16 @@ import {
   type PageData,
 } from "@/components/ui";
 import type { Bed, Room, Ward } from "@/types/view";
+const statuses = ["AVAILABLE", "OCCUPIED", "CLEANING", "MAINTENANCE"] as const;
+type Inventory = PageData<Bed> & {
+  counts: Record<(typeof statuses)[number], number>;
+};
 export function Beds({ role }: { role: Role }) {
   const [ward, setWard] = useState("");
   const [room, setRoom] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const beds = useApi<PageData<Bed>>(
+  const beds = useApi<Inventory>(
     `beds?limit=30&page=${page}&wardId=${ward}&roomId=${room}&status=${status}`,
   );
   const wards = useApi<PageData<Ward>>("wards");
@@ -26,8 +30,16 @@ export function Beds({ role }: { role: Role }) {
     <>
       <Header
         title="Ward & bed availability"
-        subtitle="A live view of capacity across the hospital."
-      />
+        subtitle="Select a status to filter beds in the chosen ward or room."
+      >
+        <button
+          className="secondary"
+          disabled={beds.loading}
+          onClick={beds.reload}
+        >
+          <RefreshCw size={16} /> Refresh
+        </button>
+      </Header>
       <section className="panel">
         <div className="toolbar">
           <select
@@ -63,21 +75,46 @@ export function Beds({ role }: { role: Role }) {
                 </option>
               ))}
           </select>
-          <select
-            aria-label="Filter bed status"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All statuses</option>
-            {["AVAILABLE", "OCCUPIED", "CLEANING", "MAINTENANCE"].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          {(ward || room || status) && (
+            <button
+              className="secondary"
+              onClick={() => {
+                setWard("");
+                setRoom("");
+                setStatus("");
+                setPage(1);
+              }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
-        <ErrorNotice error={beds.error} />
+        <div className="capacity" role="group" aria-label="Filter bed status">
+          {(["", ...statuses] as const).map((value) => (
+            <button
+              key={value}
+              aria-pressed={status === value}
+              onClick={() => {
+                setStatus(value);
+                setPage(1);
+              }}
+            >
+              {value ? value[0] + value.slice(1).toLowerCase() : "All beds"}
+              <strong>
+                {beds.data
+                  ? value
+                    ? beds.data.counts[value]
+                    : Object.values(beds.data.counts).reduce(
+                        (sum, n) => sum + n,
+                        0,
+                      )
+                  : "—"}
+              </strong>
+            </button>
+          ))}
+        </div>
+        <ErrorNotice error={beds.error || wards.error || rooms.error} />
+        {beds.loading && <p role="status">Loading bed availability…</p>}
         {wards.data?.data.map((w) => {
           const wardBeds =
             beds.data?.data.filter((b) => b.room.wardId === w.id) ?? [];
@@ -108,7 +145,15 @@ export function Beds({ role }: { role: Role }) {
                               method="PATCH"
                               body={{ status: s }}
                               confirm={`Mark bed ${b.number} as ${s.toLowerCase()}?`}
-                              onDone={beds.reload}
+                              onDone={() => {
+                                if (
+                                  status &&
+                                  page > 1 &&
+                                  beds.data?.data.length === 1
+                                )
+                                  setPage(page - 1);
+                                return beds.reload();
+                              }}
                             />
                           ))}
                       </div>

@@ -252,24 +252,42 @@ export async function listRecords(
   }
   if (resource === "beds") {
     authorize(actor, "beds");
-    const where: Prisma.BedWhereInput = {
-      ...(status ? { status: status as Prisma.EnumBedStatusFilter } : {}),
+    const location: Prisma.BedWhereInput = {
       ...(params.get("wardId")
         ? { room: { wardId: params.get("wardId")! } }
         : {}),
-      ...(params.get("roomId") ? { roomId: params.get("roomId")! } : {}),
+      roomId: params.get("roomId") || undefined,
     };
-    const [data, total] = await Promise.all([
-      db.bed.findMany({
-        where,
-        skip,
-        take,
-        orderBy: { number: "asc" },
-        include: bedInclude,
-      }),
-      db.bed.count({ where }),
-    ]);
-    return { data, total, page, take };
+    const filter = status
+      ? z
+          .enum(["AVAILABLE", "OCCUPIED", "CLEANING", "MAINTENANCE"])
+          .parse(status)
+      : undefined;
+    const byStatus = db.bed.groupBy({
+      by: ["status"],
+      where: location,
+      _count: true,
+    });
+    // Keep the page and all location counts on the same database snapshot.
+    const [data, groups] = await db.$transaction(
+      [
+        db.bed.findMany({
+          where: { ...location, status: filter },
+          skip,
+          take,
+          orderBy: [{ number: "asc" }, { id: "asc" }],
+          include: bedInclude,
+        }),
+        byStatus,
+      ],
+      { isolationLevel: "RepeatableRead" },
+    );
+    const counts = { AVAILABLE: 0, OCCUPIED: 0, CLEANING: 0, MAINTENANCE: 0 };
+    for (const group of groups) counts[group.status] = group._count;
+    const total = filter
+      ? counts[filter]
+      : Object.values(counts).reduce((sum, n) => sum + n, 0);
+    return { data, total, page, take, counts };
   }
   if (resource === "doctors") {
     const where = {

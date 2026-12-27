@@ -1,5 +1,7 @@
 # WardDesk
 
+Made by [Ishwar](https://github.com/ishwarsuthar18) · [Live demo](https://warddesk-ishwarsuthar18.vercel.app) · [Walkthrough](docs/WALKTHROUGH.md)
+
 WardDesk is a full-stack hospital operations demonstration. It connects patient registration, outpatient appointments, consultations, inpatient admissions, bed allocation, itemised billing, payments and discharge in one application.
 
 All seeded people and records are fictional. This is an evaluation system, **not production clinical software**. Do not enter real patient data or use demo prescriptions as medical guidance.
@@ -16,7 +18,7 @@ The patient profile brings together demographics, appointments, consultations, a
 - Searchable patient directory, database-generated UHIDs and demographic updates.
 - Doctor/department management with weekly availability and configurable fees.
 - Appointment confirmation, check-in, cancellation and assigned-doctor consultations.
-- Manually entered prescriptions, admission from consultation and live bed inventory.
+- Manually entered prescriptions, admission from consultation and a bed inventory with clickable status totals across all pages. Filter by ward or room and refresh to see changes made by other users.
 - Exact integer-paise billing, discounts, optional tax, partial payments and retry-safe payment recording.
 - Discharge summaries, strict billing clearance, atomic bed release and printable documents.
 - Database-backed dashboard, date-range reports, filters and CSV export.

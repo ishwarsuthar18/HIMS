@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Footer } from "./footer";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "next-auth/react";
@@ -87,7 +88,7 @@ export function Shell({
           </button>
         </div>
       </aside>
-      <div style={{ minWidth: 0 }}>
+      <div className="workspace">
         <header className="topbar">
           <div className="actions">
             <button
@@ -130,6 +131,7 @@ export function Shell({
           </div>
         </header>
         <main>{children}</main>
+        <Footer />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Footer } from "@/components/footer";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { Cross, Eye, EyeOff } from "lucide-react";
@@ -87,6 +88,7 @@ export default function Login() {
           information.
         </p>
       </div>
+      <Footer />
     </div>
   );
 }
