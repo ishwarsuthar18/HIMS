@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { guestResponse } from "@/server/guest";
 import { requireUser } from "@/server/auth";
 import { DomainError, csvCell, ensure } from "@/lib/domain";
 import {
@@ -35,6 +36,11 @@ async function handler(request: Request, context: Context) {
     const [resource, id, action, verb] = path;
     ensure(path.length <= 4, "Endpoint not found.", 404);
     const url = new URL(request.url);
+    // Guests never fall through to database queries or mutation handlers.
+    if (actor.role === "GUEST") {
+      ensure(request.method === "GET", "Guest access is read-only.", 403);
+      return Response.json(guestResponse(path, url.searchParams));
+    }
     if (request.method === "GET") {
       ensure(
         path.length <= 2 ||

@@ -12,6 +12,14 @@ export const authOptions: NextAuthOptions = {
   pages: { signIn: "/login" },
   providers: [
     Credentials({
+      id: "guest",
+      name: "Read-only demo",
+      credentials: {},
+      async authorize() {
+        return { id: "demo-guest", name: "Guest" };
+      },
+    }),
+    Credentials({
       name: "WardDesk",
       credentials: {
         email: { label: "Email", type: "email" },
@@ -48,12 +56,18 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) token.sub = user.id;
+    async jwt({ token, user, account }) {
+      if (user) {
+        token.sub = user.id;
+        token.guest = account?.provider === "guest";
+      }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) session.user.id = token.sub ?? "";
+      if (session.user) {
+        session.user.id = token.sub ?? "";
+        session.user.guest = token.guest === true;
+      }
       return session;
     },
   },
@@ -67,6 +81,8 @@ export type Actor = {
 export async function currentUser(): Promise<Actor | null> {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return null;
+  if (session.user.guest)
+    return { id: "demo-guest", name: "Guest", role: "GUEST", doctorId: null };
   const user = await db.user.findUnique({
     where: { id: session.user.id },
     include: { doctor: true },

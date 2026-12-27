@@ -90,7 +90,7 @@ export async function changeAppointment(
   });
 }
 export async function completeConsultation(actor: Actor, input: unknown) {
-  authorize(actor, "consultations");
+  authorize(actor, "consultationWrite");
   const data = consultationSchema.parse(input);
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Appointment" WHERE "id"=${data.appointmentId} FOR UPDATE`;

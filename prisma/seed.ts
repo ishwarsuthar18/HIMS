@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { departments, doctors, names } from "../src/lib/demo-names";
 import { PrismaClient, Role } from "@prisma/client";
 import { hash } from "bcryptjs";
 const db = new PrismaClient();
@@ -25,13 +26,7 @@ async function main() {
       },
     });
   }
-  const departments = [
-    "General Medicine",
-    "Cardiology",
-    "Orthopaedics",
-    "Dermatology",
-    "Paediatrics",
-  ];
+
   for (const [i, name] of departments.entries())
     await db.department.upsert({
       where: { id: `seed-dept-${i}` },
@@ -42,16 +37,7 @@ async function main() {
         description: `Fictional ${name.toLowerCase()} department`,
       },
     });
-  const doctors = [
-    "Dr. Aditi Mehra",
-    "Dr. Kabir Rao",
-    "Dr. Neha Sen",
-    "Dr. Arjun Shah",
-    "Dr. Tara Iyer",
-    "Dr. Rohan Dev",
-    "Dr. Mira Kapoor",
-    "Dr. Vikram Das",
-  ];
+
   for (const [i, name] of doctors.entries())
     await db.doctor.upsert({
       where: { id: `seed-doctor-${i}` },
@@ -74,32 +60,7 @@ async function main() {
         },
       },
     });
-  const names = [
-    "Aarav Desai",
-    "Diya Nair",
-    "Ishaan Verma",
-    "Anaya Shah",
-    "Vihaan Rao",
-    "Meera Joshi",
-    "Arjun Patel",
-    "Saanvi Mehta",
-    "Kabir Sethi",
-    "Aanya Iyer",
-    "Rohan Malhotra",
-    "Tara Bhat",
-    "Aditya Sen",
-    "Mira Das",
-    "Dev Kapoor",
-    "Nisha Jain",
-    "Rahul Bose",
-    "Riya Sinha",
-    "Kunal Roy",
-    "Priya Menon",
-    "Amit Kulkarni",
-    "Kavya Rao",
-    "Varun Shah",
-    "Leela Nair",
-  ];
+
   for (const [i, name] of names.entries())
     await db.patient.upsert({
       where: { id: `seed-patient-${i}` },

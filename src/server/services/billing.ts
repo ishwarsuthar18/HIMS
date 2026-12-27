@@ -17,7 +17,7 @@ async function lockBill(tx: Prisma.TransactionClient, id: string) {
   return tx.bill.findUniqueOrThrow({ where: { id } });
 }
 export async function createBill(actor: Actor, input: unknown) {
-  authorize(actor, "billing");
+  authorize(actor, "billingWrite");
   const data = billSchema.parse(input);
   const amounts = totals(data.items, data.discount, data.taxBps);
   return db.$transaction(async (tx) => {
@@ -54,7 +54,7 @@ export async function createBill(actor: Actor, input: unknown) {
   });
 }
 export async function editBill(actor: Actor, id: string, input: unknown) {
-  authorize(actor, "billing");
+  authorize(actor, "billingWrite");
   const data = billEditSchema.parse(input);
   const amounts = totals(data.items, data.discount, data.taxBps);
   return db.$transaction(async (tx) => {
@@ -78,7 +78,7 @@ export async function editBill(actor: Actor, id: string, input: unknown) {
   });
 }
 export async function recordPayment(actor: Actor, id: string, input: unknown) {
-  authorize(actor, "billing");
+  authorize(actor, "billingWrite");
   const data = paymentSchema.parse(input);
   return db.$transaction(async (tx) => {
     const bill = await lockBill(tx, id);
